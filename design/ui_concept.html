@@ -1,0 +1,370 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>LinkRakshak — Paste-first concept</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,500;12..96,600&family=Tiro+Devanagari+Hindi&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --ink:#0B1411;
+    --panel:#101B16;
+    --panel-2:#14221B;
+    --line:#24382F;
+    --line-soft:#1B2C24;
+    --amber:#E8A33D;
+    --amber-deep:#8A6423;
+    --amber-faint:rgba(232,163,61,.08);
+    --safe:#5FB57C;
+    --danger:#E4574C;
+    --warn:#D98E32;
+    --text:#EDE7D9;
+    --muted:#8FA096;
+    --mono:'IBM Plex Mono',ui-monospace,monospace;
+    --disp:'Bricolage Grotesque','Segoe UI',sans-serif;
+    --hindi:'Tiro Devanagari Hindi',serif;
+  }
+  *{margin:0;padding:0;box-sizing:border-box}
+  body{
+    background:var(--ink);
+    color:var(--text);
+    font-family:var(--disp);
+    min-height:100vh;
+    background-image:
+      radial-gradient(ellipse 90% 55% at 50% -8%, rgba(232,163,61,.055), transparent 60%),
+      repeating-linear-gradient(0deg, transparent 0 2px, rgba(255,255,255,.006) 2px 4px);
+  }
+
+  /* ---------- top bar ---------- */
+  .topbar{
+    display:flex;align-items:center;justify-content:space-between;
+    padding:18px 32px;border-bottom:1px solid var(--line-soft);
+  }
+  .brand{display:flex;align-items:center;gap:14px}
+  .emblem{width:38px;height:38px;flex-shrink:0}
+  .brand h1{font-size:18px;font-weight:600;letter-spacing:.2px}
+  .brand h1 span{font-family:var(--hindi);font-weight:400;color:var(--muted);font-size:15px;margin-left:8px}
+  .watch{display:flex;align-items:center;gap:10px;font-family:var(--mono);font-size:12px;color:var(--muted)}
+  .watch .dot{width:7px;height:7px;border-radius:50%;background:var(--safe);box-shadow:0 0 6px rgba(95,181,124,.7);animation:breathe 2.4s ease-in-out infinite}
+  @keyframes breathe{50%{opacity:.45}}
+  @media (prefers-reduced-motion: reduce){.watch .dot{animation:none}}
+
+  /* ---------- hero: paste first ---------- */
+  .hero{
+    max-width:760px;margin:0 auto;padding:9vh 24px 0;text-align:center;
+  }
+  .hero .badge{
+    display:inline-flex;align-items:center;gap:9px;
+    font-family:var(--mono);font-size:12px;color:var(--muted);
+    border:1px solid var(--line);border-radius:999px;padding:7px 16px;
+    background:var(--amber-faint);
+  }
+  .hero .badge i{width:6px;height:6px;border-radius:50%;background:var(--amber);display:inline-block}
+  .hero h2{
+    margin-top:30px;font-size:clamp(38px,6.4vw,62px);font-weight:600;
+    line-height:1.04;letter-spacing:-1.2px;
+  }
+  .hero h2 em{font-style:normal;color:var(--amber)}
+  .hero .hindi-tag{
+    font-family:var(--hindi);color:var(--muted);font-size:17px;margin-top:14px;
+  }
+
+  /* the paste field — the object of the page */
+  .paste{
+    margin:44px auto 0;max-width:640px;text-align:left;
+    border:1px solid var(--line);background:var(--panel);
+    border-radius:10px;transition:border-color .2s, box-shadow .2s;
+  }
+  .paste:focus-within{border-color:var(--amber-deep);box-shadow:0 0 0 4px rgba(232,163,61,.09)}
+  .paste .inner{display:flex;align-items:center;gap:4px;padding:10px}
+  .paste .linkicon{padding:0 6px 0 12px;color:var(--muted);flex-shrink:0}
+  .paste input{
+    flex:1;min-width:0;background:transparent;border:none;outline:none;
+    color:var(--text);font-family:var(--mono);font-size:15px;padding:13px 6px;
+  }
+  .paste input::placeholder{color:#5A6B61}
+  .paste button{
+    background:var(--amber);color:#191204;border:none;cursor:pointer;
+    font-family:var(--disp);font-weight:600;font-size:15px;padding:14px 28px;
+    border-radius:6px;display:flex;align-items:center;gap:9px;flex-shrink:0;
+    transition:background .15s;
+  }
+  .paste button:hover{background:#F2B558}
+  .paste .under{
+    display:flex;justify-content:space-between;align-items:center;
+    border-top:1px solid var(--line-soft);padding:9px 16px;
+    font-family:var(--mono);font-size:11.5px;color:var(--muted);
+  }
+  .paste .under label{display:flex;align-items:center;gap:7px;cursor:pointer}
+  .paste .under input[type=checkbox]{accent-color:var(--amber)}
+  .paste .under .h{font-family:var(--hindi);font-size:12.5px}
+
+  /* trust strip */
+  .strip{
+    max-width:640px;margin:34px auto 0;display:grid;
+    grid-template-columns:repeat(4,1fr);gap:1px;background:var(--line-soft);
+    border:1px solid var(--line-soft);border-radius:8px;overflow:hidden;
+  }
+  .strip .cell{background:var(--panel);padding:14px 10px;text-align:center}
+  .strip .cell svg{display:block;margin:0 auto 8px}
+  .strip .cell b{display:block;font-size:13px;font-weight:500}
+  .strip .cell small{display:block;font-family:var(--mono);font-size:10.5px;color:var(--muted);margin-top:3px}
+  @media(max-width:560px){.strip{grid-template-columns:repeat(2,1fr)}}
+
+  /* ---------- scanner (hidden until scan) ---------- */
+  .stage{
+    display:none;grid-template-columns:minmax(320px,440px) minmax(0,1fr);
+    gap:0;max-width:1180px;margin:56px auto 0;
+    border-top:1px solid var(--line-soft);
+  }
+  .stage.live{display:grid}
+  @media(max-width:900px){.stage{grid-template-columns:1fr}}
+
+  /* radar wing */
+  .radar-wing{
+    padding:44px 36px;border-right:1px solid var(--line-soft);
+    display:flex;flex-direction:column;align-items:center;justify-content:center;
+  }
+  @media(max-width:900px){.radar-wing{border-right:none;border-bottom:1px solid var(--line-soft)}}
+  .radar{
+    position:relative;width:320px;height:320px;border-radius:50%;
+    background:radial-gradient(circle at 50% 50%, var(--panel-2) 0%, var(--panel) 70%);
+    border:1px solid var(--line);
+    box-shadow:inset 0 0 60px rgba(0,0,0,.55), 0 0 0 8px rgba(232,163,61,.03);
+  }
+  .radar::before{
+    content:"";position:absolute;inset:-14px;border-radius:50%;
+    background:repeating-conic-gradient(from 0deg, var(--line) 0deg .6deg, transparent .6deg 15deg);
+    -webkit-mask:radial-gradient(circle, transparent 0 47%, #000 47.5% 50%, transparent 50.5%);
+            mask:radial-gradient(circle, transparent 0 47%, #000 47.5% 50%, transparent 50.5%);
+  }
+  .ring{position:absolute;border:1px solid var(--line-soft);border-radius:50%}
+  .r1{inset:18%}.r2{inset:34%}.r3{inset:50%}
+  .cross-h,.cross-v{position:absolute;background:var(--line-soft)}
+  .cross-h{left:6%;right:6%;top:50%;height:1px}
+  .cross-v{top:6%;bottom:6%;left:50%;width:1px}
+  .sweep{
+    position:absolute;inset:0;border-radius:50%;
+    background:conic-gradient(from 0deg, rgba(232,163,61,.28), rgba(232,163,61,.05) 55deg, transparent 90deg);
+    animation:sweep 5.2s linear infinite;
+    -webkit-mask:radial-gradient(circle, #000 0 98%, transparent 100%);
+            mask:radial-gradient(circle, #000 0 98%, transparent 100%);
+  }
+  @keyframes sweep{to{transform:rotate(360deg)}}
+  @media (prefers-reduced-motion: reduce){.sweep{animation:none;opacity:.4}}
+  .core{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);text-align:center;width:150px}
+  .core .score{font-family:var(--mono);font-size:52px;font-weight:500;color:var(--danger);line-height:1}
+  .core .score small{font-size:15px;color:var(--muted)}
+  .core .verdict{font-size:14px;font-weight:600;color:var(--danger);letter-spacing:.4px;margin-top:8px}
+  .core .hindi{font-family:var(--hindi);font-size:13px;color:var(--muted);margin-top:2px}
+  .blip{position:absolute;width:12px;height:12px;transform:translate(-50%,-50%)}
+  .blip i{position:absolute;inset:0;border-radius:50%;background:var(--amber)}
+  .blip.safe i{background:var(--safe)}
+  .blip.hot i{background:var(--danger)}
+  .blip::after{content:"";position:absolute;inset:-5px;border-radius:50%;border:1px solid currentColor;opacity:.5;animation:ping 2.6s ease-out infinite}
+  .blip.safe::after{color:var(--safe)}.blip.hot::after{color:var(--danger)}.blip:not(.safe):not(.hot)::after{color:var(--amber)}
+  @keyframes ping{0%{transform:scale(.5);opacity:.7}80%,100%{transform:scale(2.1);opacity:0}}
+  .blip b{
+    position:absolute;left:18px;top:50%;transform:translateY(-50%);
+    font-family:var(--mono);font-weight:400;font-size:10.5px;color:var(--muted);white-space:nowrap;
+  }
+  .legend{display:flex;gap:18px;margin-top:26px;font-family:var(--mono);font-size:11px;color:var(--muted)}
+  .legend span{display:flex;align-items:center;gap:6px}
+  .legend i{width:8px;height:8px;border-radius:50%;display:inline-block}
+
+  /* findings wing */
+  .findings{padding:44px 40px 32px}
+  .kicker{font-family:var(--mono);font-size:12px;color:var(--muted);display:flex;align-items:center;gap:10px}
+  .kicker::after{content:"";flex:1;height:1px;background:var(--line-soft)}
+  .url-line{margin-top:14px;font-family:var(--mono);font-size:14px;color:var(--text);display:flex;align-items:flex-start;gap:10px;word-break:break-all;line-height:1.5}
+  .url-line svg{flex-shrink:0;margin-top:2px}
+  .headline{margin-top:18px;font-size:32px;font-weight:600;line-height:1.15;letter-spacing:-.3px}
+  .headline em{font-style:normal;color:var(--danger)}
+  .hindi-line{font-family:var(--hindi);color:var(--muted);font-size:15px;margin-top:8px}
+  .tags{display:flex;gap:8px;margin-top:16px;flex-wrap:wrap}
+  .tag{font-family:var(--mono);font-size:12px;padding:5px 12px;border-radius:3px;border:1px solid rgba(228,87,76,.4);color:var(--danger);background:rgba(228,87,76,.07)}
+  .tag.warn{border-color:rgba(217,142,50,.4);color:var(--warn);background:rgba(217,142,50,.07)}
+  .log{margin-top:34px}
+  .log h2{font-size:13px;font-weight:500;color:var(--muted);margin-bottom:4px}
+  .log .rows{border-top:1px solid var(--line-soft)}
+  .row{display:grid;grid-template-columns:minmax(110px,170px) 1fr auto auto;gap:14px;align-items:baseline;padding:13px 2px;border-bottom:1px solid var(--line-soft)}
+  .row .eng{font-size:14px;font-weight:500}
+  .row .eng small{display:block;font-family:var(--mono);font-weight:400;font-size:11px;color:var(--muted);margin-top:2px}
+  .row .note{font-size:12.5px;color:var(--muted);line-height:1.5}
+  .row .verdict{font-family:var(--mono);font-size:12.5px;white-space:nowrap}
+  .v-hot{color:var(--danger)}.v-warn{color:var(--warn)}.v-ok{color:var(--safe)}
+  .row .t{font-family:var(--mono);font-size:11.5px;color:var(--muted)}
+
+  footer{
+    max-width:1180px;margin:0 auto;padding:28px 40px 40px;
+    display:flex;justify-content:space-between;flex-wrap:wrap;gap:10px;
+    font-family:var(--mono);font-size:11.5px;color:var(--muted);
+    border-top:1px solid var(--line-soft);margin-top:56px;
+  }
+  footer .h{font-family:var(--hindi);font-size:12.5px}
+</style>
+</head>
+<body>
+
+<header class="topbar">
+  <div class="brand">
+    <svg class="emblem" viewBox="0 0 40 40" fill="none" aria-hidden="true">
+      <path d="M20 3 L33 8 V19 C33 28 27.5 34.5 20 37 C12.5 34.5 7 28 7 19 V8 Z" stroke="#E8A33D" stroke-width="1.6" fill="rgba(232,163,61,.06)"/>
+      <path d="M8.5 17.5 H31.5" stroke="#E8A33D" stroke-width="1" opacity=".55"/>
+      <circle cx="20" cy="17.5" r="4.6" stroke="#E8A33D" stroke-width="1.5" fill="none"/>
+      <circle cx="20" cy="17.5" r="1.6" fill="#E8A33D"/>
+      <path d="M14 26 L26 26" stroke="#8FA096" stroke-width="1.4" stroke-linecap="round" opacity=".7"/>
+    </svg>
+    <div>
+      <h1>LinkRakshak <span>लिंक रक्षक</span></h1>
+    </div>
+  </div>
+  <div class="watch"><span class="dot"></span>4 engines on watch</div>
+</header>
+
+<!-- ============ VIEW 1 : paste-first hero ============ -->
+<section class="hero" id="hero">
+  <span class="badge"><i></i>virus phishing malware — sab ek jagah check</span>
+
+  <h2>Paste the link.<br><em>Know before you click.</em></h2>
+  <p class="hindi-tag">क्लिक करने से पहले, जाँच लें।</p>
+
+  <form class="paste" id="scanForm">
+    <div class="inner">
+      <span class="linkicon">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+          <path d="M10 13a5 5 0 0 0 7.5.5l3-3a5 5 0 0 0-7-7l-1.7 1.7"/><path d="M14 11a5 5 0 0 0-7.5-.5l-3 3a5 5 0 0 0 7 7l1.7-1.7"/>
+        </svg>
+      </span>
+      <input type="url" id="urlInput" placeholder="https://paste-your-link-here.com" aria-label="URL to scan" required>
+      <button type="submit">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+          <circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/>
+        </svg>
+        Scan
+      </button>
+    </div>
+    <div class="under">
+      <label><input type="checkbox" id="forceRefresh"> bypass cache</label>
+      <span class="h">आपके क्लिक के लिए कवच</span>
+    </div>
+  </form>
+
+  <div class="strip" aria-label="Engines">
+    <div class="cell">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#E8A33D" stroke-width="1.6" aria-hidden="true"><path d="M12 3 20 6v6c0 5-3.5 8.5-8 10-4.5-1.5-8-5-8-10V6Z"/></svg>
+      <b>VirusTotal</b><small>94 vendors</small>
+    </div>
+    <div class="cell">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#E8A33D" stroke-width="1.6" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3.6 9h16.8M3.6 15h16.8M12 3a15 15 0 0 1 0 18 15 15 0 0 1 0-18"/></svg>
+      <b>Safe Browsing</b><small>google · v4</small>
+    </div>
+    <div class="cell">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#E8A33D" stroke-width="1.6" aria-hidden="true"><rect x="3" y="4" width="18" height="14" rx="2"/><path d="M8 21h8M12 18v3"/></svg>
+      <b>URLVoid</b><small>30 blocklists</small>
+    </div>
+    <div class="cell">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#E8A33D" stroke-width="1.6" aria-hidden="true"><path d="M12 21c-4-3.5-7-6.6-7-10a7 7 0 0 1 14 0c0 3.4-3 6.5-7 10Z"/><circle cx="12" cy="11" r="2.5"/></svg>
+      <b>AbuseIPDB</b><small>ip reputation</small>
+    </div>
+  </div>
+</section>
+
+<!-- ============ VIEW 2 : scanner console (after scan) ============ -->
+<main class="stage" id="stage">
+
+  <section class="radar-wing" aria-label="Threat radar">
+    <div class="radar" role="img" aria-label="Radar showing risk score 87 of 100, critical">
+      <div class="ring r1"></div><div class="ring r2"></div><div class="ring r3"></div>
+      <div class="cross-h"></div><div class="cross-v"></div>
+      <div class="sweep"></div>
+
+      <div class="blip hot" style="top:26%;left:68%"><i></i><b>virustotal · 12/94</b></div>
+      <div class="blip hot" style="top:70%;left:74%"><i></i><b>safe_browsing</b></div>
+      <div class="blip" style="top:76%;left:30%"><i></i><b>urlvoid · 3/30</b></div>
+      <div class="blip safe" style="top:30%;left:24%"><i></i><b>abuseipdb</b></div>
+
+      <div class="core">
+        <div class="score">87<small>/100</small></div>
+        <div class="verdict">Critical</div>
+        <div class="hindi">गंभीर खतरा</div>
+      </div>
+    </div>
+    <div class="legend">
+      <span><i style="background:var(--danger)"></i>malicious</span>
+      <span><i style="background:var(--amber)"></i>suspicious</span>
+      <span><i style="background:var(--safe)"></i>clean</span>
+    </div>
+  </section>
+
+  <section class="findings">
+    <p class="kicker">under inspection</p>
+    <p class="url-line">
+      <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="#8FA096" stroke-width="1.8" aria-hidden="true">
+        <path d="M10 13a5 5 0 0 0 7.5.5l3-3a5 5 0 0 0-7-7l-1.7 1.7"/><path d="M14 11a5 5 0 0 0-7.5-.5l-3 3a5 5 0 0 0 7 7l1.7-1.7"/>
+      </svg>
+      <span>secure-paypa1-login.example/verify/account</span>
+    </p>
+
+    <h2 class="headline">Do not open this link.<br><em>3 of 4 engines flag it.</em></h2>
+    <p class="hindi-line">यह लिंक खोलें नहीं — तीन इंजनों ने इसे खतरनाक पाया है।</p>
+
+    <div class="tags">
+      <span class="tag">phishing</span>
+      <span class="tag">credential theft</span>
+      <span class="tag warn">typosquat: paypa1</span>
+    </div>
+
+    <div class="log">
+      <h2>Scan log</h2>
+      <div class="rows">
+        <div class="row">
+          <div class="eng">VirusTotal<small>url scan · 94 vendors</small></div>
+          <div class="note">Fortinet, ESET and 10 others flag phishing</div>
+          <div class="verdict v-hot">12 malicious</div>
+          <div class="t">2.1s</div>
+        </div>
+        <div class="row">
+          <div class="eng">Safe Browsing<small>google · v4</small></div>
+          <div class="note">SOCIAL_ENGINEERING on ALL_PLATFORMS</div>
+          <div class="verdict v-hot">match</div>
+          <div class="t">0.4s</div>
+        </div>
+        <div class="row">
+          <div class="eng">URLVoid<small>30 blocklists</small></div>
+          <div class="note">Listed on 3 domain blocklists</div>
+          <div class="verdict v-warn">3 flags</div>
+          <div class="t">1.8s</div>
+        </div>
+        <div class="row">
+          <div class="eng">AbuseIPDB<small>ip reputation</small></div>
+          <div class="note">Hosting IP has no abuse reports</div>
+          <div class="verdict v-ok">clean</div>
+          <div class="t">0.3s</div>
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <span>results cached 60 min</span>
+  <a href="/docs">api documentation</a>
+  <span class="h">बनाया गया 🛡️ सुरक्षित ब्राउज़िंग के लिए</span>
+</footer>
+
+<script>
+  // Demo behaviour: submitting the paste form reveals the scanner console.
+  // In the real app, HTMX posts to /scan and swaps #stage with the live result partial.
+  document.getElementById('scanForm').addEventListener('submit', function(e){
+    e.preventDefault();
+    var url = document.getElementById('urlInput').value.trim();
+    if(!url) return;
+    document.getElementById('stage').classList.add('live');
+    document.getElementById('stage').scrollIntoView({behavior:'smooth'});
+  });
+</script>
+
+</body>
+</html>

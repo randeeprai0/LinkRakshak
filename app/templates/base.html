@@ -3,39 +3,49 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>{{ app_name }} - LinkRakshak (लिंक रक्षक)</title>
+    <title>{{ app_name }} (लिंक रक्षक)</title>
     <script src="https://unpkg.com/htmx.org@1.9.10"></script>
     <script src="https://unpkg.com/htmx.org/dist/ext/response-targets.js"></script>
-    <link href="https://cdn.jsdelivr.net/npm/tailwindcss@2.2.19/dist/tailwind.min.css" rel="stylesheet">
     <link rel="stylesheet" href="/static/css/styles.css">
     <link rel="icon" type="svg+xml" href="/static/favicon.svg">
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+Devanagari:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+Devanagari:wght@400;500;600;700&family=Tiro+Devanagari+Hindi&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
 </head>
-<body class="bg-gray-50 min-h-screen font-sans">
+<body>
     {% block content %}{% endblock %}
 
     <script>
         // HTMX event handlers
         document.body.addEventListener('htmx:beforeRequest', function(evt) {
-            const indicator = document.getElementById('scan-indicator');
-            if (indicator) indicator.classList.remove('hidden');
+            document.getElementById('scan-indicator')?.classList.remove('hidden');
+            // Hide hero section when scan starts
+            var hero = document.getElementById('hero');
+            if (hero) hero.style.display = 'none';
         });
 
         document.body.addEventListener('htmx:afterRequest', function(evt) {
-            const indicator = document.getElementById('scan-indicator');
-            if (indicator) indicator.classList.add('hidden');
+            document.getElementById('scan-indicator')?.classList.add('hidden');
+            // Stage gets populated by the swap, no need to show/hide
         });
 
-        // Copy to clipboard functionality
+        document.body.addEventListener('htmx:afterSwap', function(evt) {
+            // After swap, ensure stage is visible
+            var stage = document.getElementById('stage');
+            if (stage) stage.classList.add('live');
+        });
+
         function copyToClipboard(text) {
             navigator.clipboard.writeText(text).then(() => {
-                showToast('Copied to clipboard! / क्लिपबोर्ड पर कॉपी किया गया!');
+                var toast = document.createElement('div');
+                toast.className = 'toast';
+                toast.textContent = 'Copied to clipboard!';
+                document.body.appendChild(toast);
+                setTimeout(() => toast.remove(), 3000);
             });
         }
 
         function showToast(message) {
-            const toast = document.createElement('div');
-            toast.className = 'fixed bottom-4 right-4 bg-green-600 text-white px-4 py-2 rounded-lg shadow-lg z-50 animate-slide-in';
+            var toast = document.createElement('div');
+            toast.className = 'toast';
             toast.textContent = message;
             document.body.appendChild(toast);
             setTimeout(() => toast.remove(), 3000);

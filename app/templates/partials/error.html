@@ -1,14 +1,15 @@
-<div class="bg-red-50 border border-red-200 rounded-xl p-6 animate-fade-in">
-    <div class="flex items-start space-x-3">
-        <div class="w-10 h-10 bg-red-100 rounded-lg flex items-center justify-center flex-shrink-0 mt-0.5">
-            <svg class="w-5 h-5 text-red-600" fill="currentColor" viewBox="0 0 20 20">
+{# Error message partial for HTMX swap #}
+<div style="background: rgba(228, 87, 76, 0.08); border: 1px solid rgba(228, 87, 76, 0.4); border-radius: 10px; padding: 16px; margin-top: 20px; color: #EDE7D9;">
+    <div style="display: flex; gap: 12px; align-items: flex-start;">
+        <div style="width: 32px; height: 32px; border-radius: 8px; background: rgba(228, 87, 76, 0.15); display: flex; align-items: center; justify-content: center;">
+            <svg viewBox="0 0 20 20" fill="currentColor" style="width: 18px; height: 18px; color: #E4574C;">
                 <path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zM8.707 7.293a1 1 0 00-1.414 1.414L8.586 10l-1.293 1.293a1 1 0 101.414 1.414L10 11.414l1.293 1.293a1 1 0 001.414-1.414L11.414 10l1.293-1.293a1 1 0 00-1.414-1.414L10 8.586 8.707 7.293z" clip-rule="evenodd"></path>
             </svg>
         </div>
-        <div class="flex-1">
-            <h4 class="font-semibold text-red-900">Scan Error</h4>
-            <p class="text-red-700 mt-1">{{ error }}</p>
-            <p class="text-sm text-red-600 mt-2">Please try again or check your configuration.</p>
+        <div style="flex: 1;">
+            <div style="font-family: var(--font-mono); font-size: 13px; font-weight: 500; color: #F87171; margin-bottom: 4px;">Error</div>
+            <div style="font-family: var(--font-mono); font-size: 12px; color: #A5B4FC;">{{ error }}</div>
+            <div style="font-size: 11px; color: #9CA3AF; margin-top: 6px;">Please try again.</div>
         </div>
     </div>
 </div>

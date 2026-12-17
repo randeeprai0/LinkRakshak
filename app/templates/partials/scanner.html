@@ -1,0 +1,160 @@
+{# Scanner console partial - returns the radar + findings view for HTMX swap #}
+<div id="stage" class="live">
+    <!-- Radar wing -->
+    <section class="radar-wing" aria-label="Threat radar">
+        <div class="radar" role="img" aria-label="Risk score {{ result.risk_score }}/100">
+            <div class="ring r1"></div>
+            <div class="ring r2"></div>
+            <div class="ring r3"></div>
+            <div class="cross-h"></div>
+            <div class="cross-v"></div>
+            <div class="sweep"></div>
+
+            <!-- Engine blips -->
+            {% for engine_result in result.engine_results %}
+            {% set th = engine_result.threat_level.value %}
+            {% set color_class = 'hot' if th == 'high' or th == 'critical' else ('safe' if th == 'clean' else '') %}
+            <div class="blip {{ color_class }}" style="top:{{ 25 + (loop.index0 * 15)|int }}%; left:{{ 55 + (loop.index0 * 10)|int }}%">
+                <i></i>
+                <b>{{ engine_result.engine.value.replace('_', ' ') }}
+                    {% if engine_result.threat_level.value in ['high', 'critical'] %} · {{ engine_result.threat_level.value }}{% endif %}
+                </b>
+            </div>
+            {% endfor %}
+
+            <div class="core">
+                <div class="score">
+                    {{ result.risk_score }}
+                    {% if not result.cached %}<small>0</small>{% else %}<small>cached</small>{% endif %}
+                </div>
+                <div class="verdict">{{ result.overall_threat_level.value }}</div>
+                <div class="hindi">
+                    {% if result.overall_threat_level.value == 'clean' %}सुरक्षित
+                    {% elif result.overall_threat_level.value == 'low' %}कम जोखिम
+                    {% elif result.overall_threat_level.value == 'medium' %}मध्यम जोखिम
+                    {% elif result.overall_threat_level.value == 'high' %}उच्च जोखिम
+                    {% elif result.overall_threat_level.value == 'critical' %}गंभीर खतरा
+                    {% else %}अज्ञात{% endif %}
+                </div>
+            </div>
+        </div>
+        <div class="legend">
+            <span><i style="background: #E4574C"></i>malicious / दुर्भावनापूर्ण</span>
+            <span><i style="background: #D98E32"></i>suspicious / संदिग्ध</span>
+            <span><i style="background: #5FB57C"></i>clean / सुरक्षित</span>
+        </div>
+    </section>
+
+    <!-- Findings wing -->
+    <section class="findings">
+        <p class="kicker">under inspection / जाँच में है</p>
+
+        <p class="url-line">
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+                <path d="M10 13a5 5 0 0 0 7.5.5l3-3a5 5 0 0 0-7-7l-1.7 1.7"/>
+                <path d="M14 11a5 5 0 0 0-7.5-.5l-3 3a5 5 0 0 0 7 7l1.7-1.7"/>
+            </svg>
+            <span>{{ result.url }}</span>
+        </p>
+
+        <h2 class="headline">
+            {% if result.overall_threat_level.value == 'clean' %}Safe{% elif result.overall_threat_level.value == 'low' %}Low Risk{% elif result.overall_threat_level.value == 'medium' %}Medium Risk{% elif result.overall_threat_level.value == 'high' %}High Risk{% elif result.overall_threat_level.value == 'critical' %}Dangerous{% else %}Unknown{% endif %}
+            <em>
+                {% if result.overall_threat_level.value == 'critical' %}
+                Do not open this link.
+                {% elif result.overall_threat_level.value == 'high' %}
+                Approach with caution.
+                {% elif result.overall_threat_level.value == 'medium' %}
+                Verify before clicking.
+                {% elif result.overall_threat_level.value == 'low' %}
+                Minor concerns.
+                {% elif result.overall_threat_level.value == 'clean' %}
+                Should be safe.
+                {% else %}
+                Scan in progress or inconclusive.
+                {% endif %}
+            </em>
+        </h2>
+        <p class="hindi-line">
+            {% if result.overall_threat_level.value == 'clean' %}सुरक्षित लिंक
+            {% elif result.overall_threat_level.value == 'low' %}कम जोखिम वाला लिंक
+            {% elif result.overall_threat_level.value == 'medium' %}मध्यम जोखिम वाला लिंक
+            {% elif result.overall_threat_level.value == 'high' %}उच्च जोखिम वाला लिंक
+            {% elif result.overall_threat_level.value == 'critical' %}खतरनाक लिंक
+            {% else %}अज्ञात{% endif %}
+        </p>
+
+        <div class="tags">
+            {% for r in result.engine_results %}
+            {% if r.detected and r.threat_level.value in ['high', 'critical'] %}
+            <span class="tag warn">{{ r.threat_level.value }}</span>
+            {% endif %}
+            {% endfor %}
+            {% if result.threat_count == 0 %}
+            <span class="tag">no threats detected</span>
+            {% endif %}
+        </div>
+
+        <div class="log">
+            <h2>Scan log / स्कैन रिपोर्ट</h2>
+            <div class="rows">
+                {% for r in result.engine_results %}
+                <div class="row">
+                    <div class="eng">{{ r.engine.value.replace('_', ' ') }}
+                        <small>{{ r.engine.value }} · result</small>
+                    </div>
+                    <div class="note">
+                        {% if r.error %}
+                        Error: {{ r.error }}
+                        {% elif r.detected %}
+                        Threat detected
+                        {% else %}
+                        No threats found
+                        {% endif %}
+                    </div>
+                    <div class="verdict v-{{ 'hot' if r.threat_level.value in ['high', 'critical'] else ('warn' if r.threat_level.value == 'medium' else 'ok') }}">
+                        {% if r.error %}error{% elif r.detected %}{{ r.threat_level.value }}{% else %}clean{% endif %}
+                    </div>
+                    <div class="t">{{ r.scan_time_ms }}ms</div>
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+
+        <div class="actions">
+            <button onclick="copyToClipboard('{{ result.url }}')" class="copy-btn">Copy URL / कॉपी करें</button>
+            <button onclick="copyToClipboard('{{ result.summary }}')" class="copy-btn">Copy Summary / सारांश कॉपी करें</button>
+        </div>
+
+        {% if result.cached %}
+        <p class="cached-note">This result was served from cache. Force-refresh to re-scan.</p>
+        {% endif %}
+    </section>
+
+    <footer class="brand-hindi">
+        {{ result.url }} | <a href="/">Back to scan</a> | <a href="/docs">API Docs</a>
+    </footer>
+</div>
+
+<style>
+.actions { display: flex; gap: 10px; margin-top: 20px; }
+.copy-btn {
+    font-family: var(--mono);
+    font-size: 13px;
+    padding: 8px 16px;
+    border-radius: 6px;
+    border: 1px solid var(--line);
+    background: var(--panel);
+    color: var(--text);
+    cursor: pointer;
+    transition: background .15s;
+}
+.copy-btn:hover { background: var(--amber-faint); }
+.cached-note {
+    font-family: var(--mono);
+    font-size: 11px;
+    color: var(--muted);
+    margin-top: 12px;
+    font-style: italic;
+}
+</style>

@@ -44,7 +44,8 @@ async def scan_url(request: Request, url: str = Form(...), force_refresh: bool =
 
     try:
         result = await scanner_manager.scan_url(scan_request)
-        return templates.TemplateResponse("partials/result.html", {
+        # Return the scanner console view wrapped for #stage swap
+        return templates.TemplateResponse("partials/scanner.html", {
             "request": request,
             "result": result
         })
