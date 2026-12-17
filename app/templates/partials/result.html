@@ -1,0 +1,179 @@
+{% set result = result %}
+{% set threat_colors = {
+    'clean': 'green',
+    'low': 'yellow',
+    'medium': 'orange',
+    'high': 'red',
+    'critical': 'red',
+    'unknown': 'gray'
+} %}
+{% set threat_labels = {
+    'clean': 'सुरक्षित (Safe)',
+    'low': 'कम जोखिम (Low Risk)',
+    'medium': 'मध्यम जोखिम (Medium Risk)',
+    'high': 'उच्च जोखिम (High Risk)',
+    'critical': 'गंभीर खतरा (Critical Threat)',
+    'unknown': 'अज्ञात (Unknown)'
+} %}
+{% set threat_icons = {
+    'clean': '<svg class="w-6 h-6" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clip-rule="evenodd"></path></svg>',
+    'low': '<svg class="w-6 h-6" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M8.257 3.099c.765-1.36 2.722-1.36 3.486 0l5.58 9.92c.75 1.334-.213 2.98-1.742 2.98H4.42c-1.53 0-2.493-1.646-1.743-2.98l5.58-9.92zM11 13a1 1 0 11-2 0 1 1 0 012 0zm-1-8a1 1 0 00-1 1v3a1 1 0 002 0V6a1 1 0 00-1-1z" clip-rule="evenodd"></path></svg>',
+    'medium': '<svg class="w-6 h-6" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M8.257 3.099c.765-1.36 2.722-1.36 3.486 0l5.58 9.92c.75 1.334-.213 2.98-1.742 2.98H4.42c-1.53 0-2.493-1.646-1.743-2.98l5.58-9.92zM11 13a1 1 0 11-2 0 1 1 0 012 0zm-1-8a1 1 0 00-1 1v3a1 1 0 002 0V6a1 1 0 00-1-1z" clip-rule="evenodd"></path></svg>',
+    'high': '<svg class="w-6 h-6" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zM8.707 7.293a1 1 0 00-1.414 1.414L8.586 10l-1.293 1.293a1 1 0 101.414 1.414L10 11.414l1.293 1.293a1 1 0 001.414-1.414L11.414 10l1.293-1.293a1 1 0 00-1.414-1.414L10 8.586 8.707 7.293z" clip-rule="evenodd"></path></svg>',
+    'critical': '<svg class="w-6 h-6" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zM8.707 7.293a1 1 0 00-1.414 1.414L8.586 10l-1.293 1.293a1 1 0 101.414 1.414L10 11.414l1.293 1.293a1 1 0 001.414-1.414L11.414 10l1.293-1.293a1 1 0 00-1.414-1.414L10 8.586 8.707 7.293z" clip-rule="evenodd"></path></svg>',
+    'unknown': '<svg class="w-6 h-6" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-7-4a1 1 0 11-2 0 1 1 0 012 0zM9 9a1 1 0 000 2v3a1 1 0 001 1h1a1 1 0 100-2v-3a1 1 0 00-1-1H9z" clip-rule="evenodd"></path></svg>'
+} %}
+{% set color = threat_colors.get(result.overall_threat_level.value, 'gray') %}
+{% set icon = threat_icons.get(result.overall_threat_level.value, threat_icons['unknown']) %}
+{% set label = threat_labels.get(result.overall_threat_level.value, threat_labels['unknown']) %}
+
+<div class="animate-fade-in">
+    <!-- Overall Result Card -->
+    <div class="bg-white rounded-xl shadow-sm border border-gray-200 overflow-hidden mb-6">
+        <div class="p-6 bg-gradient-to-r from-{{ color }}-500 to-{{ color }}-600 text-white">
+            <div class="flex items-center justify-between">
+                <div class="flex items-center space-x-4">
+                    <div class="w-14 h-14 bg-white/20 rounded-xl flex items-center justify-center">
+                        {{ icon | safe }}
+                    </div>
+                    <div>
+                        <h3 class="text-2xl font-bold">{{ label }}</h3>
+                        <p class="text-{{ color }}-100">Risk Score: <span class="font-mono text-xl">{{ result.risk_score }}/100</span></p>
+                    </div>
+                </div>
+                <div class="text-right">
+                    <p class="text-sm opacity-75">Scanned / स्कैन किया गया</p>
+                    <p class="font-mono">{{ result.scanned_at.strftime('%Y-%m-%d %H:%M UTC') }}</p>
+                    {% if result.cached %}
+                    <span class="inline-block mt-1 px-2 py-0.5 text-xs bg-white/20 rounded">Cached / कैश्ड</span>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+
+        <div class="p-6">
+            <div class="flex items-center justify-between text-sm text-gray-600 mb-4">
+                <span>{{ result.engines_scanned|length }} engines scanned</span>
+                <span>{{ result.threat_count }} threats detected / {{ result.threat_count }} खतरे मिले</span>
+            </div>
+            <p class="text-gray-700">{{ result.summary }}</p>
+        </div>
+    </div>
+
+    <!-- Engine Details -->
+    <div class="bg-white rounded-xl shadow-sm border border-gray-200 overflow-hidden">
+        <div class="px-6 py-4 border-b border-gray-200">
+            <h4 class="font-semibold text-gray-900">Engine Details <span class="text-gray-500 font-normal text-sm">(इंजन विवरण)</span></h4>
+        </div>
+        <div class="divide-y divide-gray-200">
+            {% for engine_result in result.engine_results %}
+            {% set e_color = threat_colors.get(engine_result.threat_level.value, 'gray') %}
+            {% set e_icon = threat_icons.get(engine_result.threat_level.value, threat_icons['unknown']) %}
+            {% set e_label = threat_labels.get(engine_result.threat_level.value, threat_labels['unknown']) %}
+            <div class="px-6 py-4 hover:bg-gray-50 transition-colors">
+                <div class="flex items-center justify-between">
+                    <div class="flex items-center space-x-3">
+                        <div class="w-10 h-10 bg-{{ e_color }}-100 rounded-lg flex items-center justify-center text-{{ e_color }}-600">
+                            {{ e_icon | safe }}
+                        </div>
+                        <div>
+                            <p class="font-medium text-gray-900 capitalize">{{ engine_result.engine.value.replace('_', ' ') }}</p>
+                            <p class="text-sm text-{{ e_color }}-700">{{ e_label }}</p>
+                        </div>
+                    </div>
+                    <div class="text-right">
+                        <p class="text-sm text-gray-500">{{ engine_result.scan_time_ms }}ms</p>
+                        {% if engine_result.error %}
+                        <span class="inline-block mt-1 px-2 py-0.5 text-xs bg-red-100 text-red-700 rounded">Error / त्रुटि</span>
+                        {% endif %}
+                    </div>
+                </div>
+
+                {% if engine_result.details %}
+                <div class="mt-3 pt-3 border-t border-gray-100 text-sm text-gray-600">
+                    {% if engine_result.engine.value == 'virustotal' and engine_result.details.stats %}
+                    <div class="grid grid-cols-4 gap-2">
+                        <div class="bg-red-50 text-red-700 px-2 py-1 rounded text-center">
+                            <div class="font-bold">{{ engine_result.details.stats.malicious }}</div>
+                            <div class="text-xs">Malicious / दुर्भावनापूर्ण</div>
+                        </div>
+                        <div class="bg-yellow-50 text-yellow-700 px-2 py-1 rounded text-center">
+                            <div class="font-bold">{{ engine_result.details.stats.suspicious }}</div>
+                            <div class="text-xs">Suspicious / संदिग्ध</div>
+                        </div>
+                        <div class="bg-green-50 text-green-700 px-2 py-1 rounded text-center">
+                            <div class="font-bold">{{ engine_result.details.stats.harmless }}</div>
+                            <div class="text-xs">Harmless / हानिरहित</div>
+                        </div>
+                        <div class="bg-gray-50 text-gray-700 px-2 py-1 rounded text-center">
+                            <div class="font-bold">{{ engine_result.details.stats.undetected }}</div>
+                            <div class="text-xs">Undetected / पता नहीं चला</div>
+                        </div>
+                    </div>
+                    {% elif engine_result.engine.value == 'google_safe_browsing' and engine_result.details.threats %}
+                    <div class="space-y-1">
+                        {% for threat in engine_result.details.threats %}
+                        <span class="inline-block px-2 py-0.5 bg-red-100 text-red-700 rounded text-xs">{{ threat.threatType }}</span>
+                        {% endfor %}
+                    </div>
+                    {% elif engine_result.engine.value == 'urlscan' and engine_result.details.score is defined and engine_result.details.score is not none %}
+                    <div class="space-y-1">
+                        <p>urlscan.io score: <strong>{{ engine_result.details.score }}</strong></p>
+                        {% if engine_result.details.categories %}
+                        <p>Categories: {{ engine_result.details.categories|join(', ') }}</p>
+                        {% endif %}
+                        {% if engine_result.details.result_url %}
+                        <a href="{{ engine_result.details.result_url }}" target="_blank" rel="noopener noreferrer" class="underline text-blue-700">View urlscan.io report</a>
+                        {% endif %}
+                    </div>
+                    {% elif engine_result.engine.value == 'abuseipdb' and engine_result.details.abuse_confidence_score is not none %}
+                    <div class="grid grid-cols-3 gap-4 text-center">
+                        <div>
+                            <div class="font-bold text-{{ 'red' if engine_result.details.abuse_confidence_score > 50 else 'green' }}-600">{{ engine_result.details.abuse_confidence_score }}%</div>
+                            <div class="text-xs text-gray-500">Abuse Confidence / दुरुपयोग विश्वास</div>
+                        </div>
+                        <div>
+                            <div class="font-bold text-gray-900">{{ engine_result.details.total_reports }}</div>
+                            <div class="text-xs text-gray-500">Total Reports / कुल रिपोर्ट</div>
+                        </div>
+                        <div>
+                            <div class="font-bold text-gray-900">{{ engine_result.details.country }}</div>
+                            <div class="text-xs text-gray-500">Country / देश</div>
+                        </div>
+                    </div>
+                    {% endif %}
+
+                    {% if engine_result.error %}
+                    <p class="text-red-600 mt-2">{{ engine_result.error }}</p>
+                    {% endif %}
+                </div>
+                {% endif %}
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+
+    <!-- Actions -->
+    <div class="mt-6 flex items-center justify-between">
+        <div class="flex space-x-3">
+            <button
+                onclick="copyToClipboard('{{ result.url }}')"
+                class="px-4 py-2 bg-gray-100 text-gray-700 rounded-lg hover:bg-gray-200 transition-colors text-sm font-medium"
+            >
+                Copy URL
+            </button>
+            <button
+                onclick="copyToClipboard('{{ result.summary }}')"
+                class="px-4 py-2 bg-gray-100 text-gray-700 rounded-lg hover:bg-gray-200 transition-colors text-sm font-medium"
+            >
+                Copy Summary
+            </button>
+        </div>
+        <a
+            href="/docs"
+            class="px-4 py-2 bg-gradient-to-r from-orange-500 to-red-600 text-white rounded-lg hover:from-orange-600 hover:to-red-700 transition-colors text-sm font-medium"
+        >
+            View API Docs
+        </a>
+    </div>
+</div>
